@@ -97,13 +97,13 @@ export default function AdminLayout({
             <p className="text-[10px] text-emerald-400 font-medium">Superadministrator</p>
           </div>
 
-          <Link
-            href="/login"
+          <a
+            href="/signout"
             className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-900/60 hover:bg-rose-950/30 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 text-xs font-semibold transition-all"
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden />
-            <span>Switch Role / Exit Demo</span>
-          </Link>
+            <span>Sign out</span>
+          </a>
         </div>
       </aside>
 
@@ -124,17 +124,17 @@ export default function AdminLayout({
               </div>
               <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 border border-amber-500/30 text-amber-300">
                 <ShieldCheck className="w-3.5 h-3.5 text-amber-400" aria-hidden />
-                Admin Demo Active
+                Admin
               </span>
             </div>
 
             <div className="flex items-center gap-2">
-              <Link
-                href="/login"
+              <a
+                href="/signout"
                 className="md:hidden px-3 py-2 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold transition-all"
               >
-                Exit Demo
-              </Link>
+                Sign out
+              </a>
               <Link
                 href="/"
                 className="px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold transition-all"

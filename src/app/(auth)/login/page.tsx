@@ -2,14 +2,10 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import { createBrowserClient } from "@supabase/ssr";
 import Image from "next/image";
 import {
-  GraduationCap,
-  ShieldCheck,
-  ArrowRight,
   Sparkles,
-  CheckCircle2,
 } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 
@@ -27,41 +23,43 @@ const MOTION: Record<Pose, string> = {
   excited: "ajl-bounce",
 };
 
-type Hover = "none" | "student" | "admin";
+const field = "w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white";
 
 export default function LoginPage() {
   const { language } = useLanguage();
   const L = (en: string, ha: string) => (language === "ha" ? ha : en);
 
-  const [hover, setHover] = useState<Hover>("none");
+  const [signup, setSignup] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
   const [missing, setMissing] = useState<Pose[]>([]);
 
-  const pose: Pose =
-    hover === "student" ? "excited" : hover === "admin" ? "thinking" : "welcome";
+  const pose: Pose = busy ? "thinking" : "welcome";
   const shown: Pose = missing.includes(pose) ? "welcome" : pose;
+  const bubble = L("Welcome! Sign in to continue learning.", "Barka da zuwa! Shiga don ci gaba da karatu.");
 
-  const bubble =
-    hover === "student"
-      ? L(
-          "Learner? Lessons, streaks and me as your AI teacher!",
-          "Dalibi? Darussa, ci gaba a kullum, ni kuma malaminka na AI!"
-        )
-      : hover === "admin"
-      ? L(
-          "Admin? Admissions, finance and certificates, all in one place.",
-          "Mai gudanarwa? Shiga, kuɗi da takardar shaida, duka a wuri ɗaya."
-        )
-      : L(
-          "Welcome! Pick a role and I'll show you around the demo.",
-          "Barka da zuwa! Zaɓi matakin da kake so, in nuna maka yadda manhajar take aiki."
-        );
-
-  const hoverProps = (h: Hover) => ({
-    onMouseEnter: () => setHover(h),
-    onMouseLeave: () => setHover("none"),
-    onFocus: () => setHover(h),
-    onBlur: () => setHover("none"),
-  });
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setMessage("");
+    const form = new FormData(e.currentTarget);
+    const email = String(form.get("email"));
+    const password = String(form.get("password"));
+    const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+    const { data, error } = signup
+      ? await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${location.origin}/auth/callback`,
+            data: { first_name: form.get("first_name"), last_name: form.get("last_name") },
+          },
+        })
+      : await supabase.auth.signInWithPassword({ email, password });
+    if (!error && data.session) return location.assign("/dashboard");
+    setBusy(false);
+    setMessage(error ? error.message : L("Check your email to confirm your account.", "Duba email ɗinka don tabbatar da asusu."));
+  }
 
   return (
     <div className="w-full max-w-md">
@@ -128,96 +126,32 @@ export default function LoginPage() {
       <div className="mb-5 text-center">
         <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">
           <Sparkles className="h-3.5 w-3.5" aria-hidden />
-          <span>{L("Demo Access Portal", "Ƙofar Gwajin Manhajar")}</span>
+          <span>{L("Student Portal", "Ƙofar Dalibai")}</span>
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-white">
-          {L("Choose Your Role", "Zaɓi Matakinka")}
+          {L("Welcome Back", "Barka da Dawowa")}
         </h1>
       </div>
 
-      {/* Role cards */}
-      <div className="space-y-4 rounded-3xl border border-slate-800/90 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-xl sm:p-6">
-        <Link
-          href="/dashboard"
-          {...hoverProps("student")}
-          style={{ animationDelay: "150ms" }}
-          className="ajl-rise group relative block overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/60 to-slate-950/80 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6">
-                <GraduationCap className="h-6 w-6" aria-hidden />
-              </div>
-              <div>
-                <h2 className="text-sm font-bold text-white transition-colors group-hover:text-emerald-300 sm:text-base">
-                  {L("Student Dashboard", "Dashboard ɗin Dalibi")}
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  {L(
-                    "Courses, lessons, streak, AI teacher & certificate",
-                    "Darussa, ci gaba, malamin AI da takardar shaida"
-                  )}
-                </p>
-              </div>
-            </div>
-            <ArrowRight
-              className="ml-2 h-4 w-4 shrink-0 text-slate-500 transition-all group-hover:translate-x-1 group-hover:text-emerald-400"
-              aria-hidden
-            />
-          </div>
-        </Link>
-
-        <Link
-          href="/admin"
-          {...hoverProps("admin")}
-          style={{ animationDelay: "280ms" }}
-          className="ajl-rise group relative block overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-950/60 to-slate-950/80 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg hover:shadow-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/15 text-amber-400 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">
-                <ShieldCheck className="h-6 w-6" aria-hidden />
-              </div>
-              <div>
-                <h2 className="text-sm font-bold text-white transition-colors group-hover:text-amber-300 sm:text-base">
-                  {L("Admin Dashboard", "Dashboard ɗin Admin")}
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  {L(
-                    "Admissions, finance, cohorts & certificate generator",
-                    "Shiga, kuɗi, ajujuwa da ƙirƙirar takardar shaida"
-                  )}
-                </p>
-              </div>
-            </div>
-            <ArrowRight
-              className="ml-2 h-4 w-4 shrink-0 text-slate-500 transition-all group-hover:translate-x-1 group-hover:text-amber-400"
-              aria-hidden
-            />
-          </div>
-        </Link>
-
-        {/* Notes */}
-        <div className="space-y-2 border-t border-slate-800/80 pt-4 text-xs text-slate-400">
-          <div className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden />
-            <span>
-              {L(
-                "Demo data is loaded automatically; no password required.",
-                "An ɗora bayanan gwaji kai tsaye; ba sai da kalmar sirri ba."
-              )}
-            </span>
-          </div>
-          <div className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden />
-            <span>
-              {L(
-                "Fully interactive with live quizzes, AI practice & lessons.",
-                "Gwaje-gwaje, atisayen AI da darussa duk suna aiki kai tsaye."
-              )}
-            </span>
-          </div>
-        </div>
+      {/* Sign in / sign up */}
+      <div className="space-y-4 rounded-3xl border border-slate-800/90 bg-slate-900/90 p-5 shadow-2xl sm:p-6">
+        <form onSubmit={submit} className="space-y-3">
+          {signup && (
+            <>
+              <input name="first_name" required placeholder={L("First name", "Sunan farko")} aria-label="First name" className={field} />
+              <input name="last_name" required placeholder={L("Last name", "Sunan iyali")} aria-label="Last name" className={field} />
+            </>
+          )}
+          <input name="email" type="email" required autoComplete="email" placeholder="Email" aria-label="Email" className={field} />
+          <input name="password" type="password" required minLength={8} autoComplete={signup ? "new-password" : "current-password"} placeholder={L("Password", "Kalmar sirri")} aria-label="Password" className={field} />
+          <button disabled={busy} className="w-full rounded-xl bg-amber-400 py-3 text-sm font-bold text-slate-950 disabled:opacity-60">
+            {busy ? "..." : signup ? L("Create account", "Ƙirƙiri asusu") : L("Sign in", "Shiga")}
+          </button>
+        </form>
+        <p role="status" className="text-center text-xs text-amber-300">{message}</p>
+        <button type="button" onClick={() => { setSignup(!signup); setMessage(""); }} className="w-full text-xs text-slate-300 underline">
+          {signup ? L("I already have an account", "Ina da asusu") : L("Create a new account", "Ƙirƙiri sabon asusu")}
+        </button>
 
         {/* Admission link */}
         <div className="pt-1 text-center text-xs text-slate-400">

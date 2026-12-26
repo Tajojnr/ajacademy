@@ -108,13 +108,13 @@ export default function DashboardLayout({
             </div>
           </div>
 
-          <Link
-            href="/login"
+          <a
+            href="/signout"
             className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-900/60 hover:bg-rose-950/30 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 text-xs font-semibold transition-all"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Switch Role / Exit Demo</span>
-          </Link>
+            <span>Sign out</span>
+          </a>
         </div>
 
       </aside>
@@ -126,7 +126,7 @@ export default function DashboardLayout({
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Demo Mode Active
+              Student Portal
             </span>
           </div>
 

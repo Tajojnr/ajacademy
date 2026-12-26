@@ -4,31 +4,40 @@ import React, { useState } from "react";
 import { CheckCircle, CheckCircle2, Sparkles } from "lucide-react";
 
 interface CompleteLessonButtonProps {
-  lessonId: string | number;
+  lessonId: string;
+  courseId: string;
   initialCompleted?: boolean;
   onComplete?: () => void;
 }
 
-export function CompleteLessonButton({ lessonId, initialCompleted = false, onComplete }: CompleteLessonButtonProps) {
+export function CompleteLessonButton({ lessonId, courseId, initialCompleted = false, onComplete }: CompleteLessonButtonProps) {
   const [completed, setCompleted] = useState(initialCompleted);
   const [loading, setLoading] = useState(false);
 
-  const handleToggle = () => {
+  const [error, setError] = useState("");
+
+  const handleToggle = async () => {
     setLoading(true);
-    setTimeout(() => {
-      const nextState = !completed;
-      setCompleted(nextState);
-      setLoading(false);
-      if (nextState && onComplete) {
-        onComplete();
-      }
-    }, 400);
+    setError("");
+    try {
+      const res = await fetch("/api/lms/complete-lesson", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonId, courseId }),
+      });
+      if (!res.ok) throw new Error();
+      setCompleted(true);
+      onComplete?.();
+    } catch {
+      setError("Could not save. Try again.");
+    }
+    setLoading(false);
   };
 
   return (
     <button
       onClick={handleToggle}
-      disabled={loading}
+      disabled={loading || completed}
       className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-lg ${
         completed
           ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30"
@@ -46,6 +55,7 @@ export function CompleteLessonButton({ lessonId, initialCompleted = false, onCom
           Mark as Complete (Na Gama)
         </>
       )}
+      {error && <span role="alert">{error}</span>}
     </button>
   );
 }
