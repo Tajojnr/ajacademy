@@ -4,6 +4,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { db } from "@/lib/supabase/client";
 import {
   LayoutDashboard,
   BookOpen,
@@ -30,6 +32,16 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [name, setName] = useState("");
+
+  useEffect(() => {
+    const supabase = db();
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return;
+      const { data } = await supabase.from("profiles").select("first_name, last_name").eq("id", user.id).maybeSingle();
+      setName(`${data?.first_name ?? ""} ${data?.last_name ?? ""}`.trim() || user.email || "");
+    });
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex font-sans selection:bg-amber-500 selection:text-slate-950">
@@ -97,14 +109,14 @@ export default function DashboardLayout({
             <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-amber-400/40 bg-slate-800 shrink-0">
               <Image
                 src="/avatar/welcome.png"
-                alt="Aisha Bello"
+                alt=""
                 fill
                 className="object-cover object-top"
               />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-white truncate">Aisha Bello</p>
-              <p className="text-[10px] text-amber-400 font-medium truncate">Matric: AJ-2025-048</p>
+              <p className="text-xs font-bold text-white truncate">{name}</p>
+              <p className="text-[10px] text-amber-400 font-medium truncate">Student</p>
             </div>
           </div>
 
