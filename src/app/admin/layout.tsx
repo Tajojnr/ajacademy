@@ -19,6 +19,7 @@ const ADMIN_NAV = [
   { name: "Overview", href: "/admin", icon: LayoutDashboard },
   { name: "Admissions", href: "/admin/admissions", icon: Users },
   { name: "Courses", href: "/admin/courses", icon: GraduationCap },
+  { name: "Quizzes", href: "/admin/quizzes", icon: Activity },
   { name: "Finance & Sales", href: "/admin/finance", icon: DollarSign },
   { name: "Certificates", href: "/admin/certificates", icon: Award },
   { name: "Audit Logs", href: "/admin/audit-logs", icon: Activity },
