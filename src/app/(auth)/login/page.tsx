@@ -56,7 +56,7 @@ export default function LoginPage() {
           },
         })
       : await supabase.auth.signInWithPassword({ email, password });
-    if (!error && data.session) return location.assign("/dashboard");
+    if (!error && data.session) return location.assign("/admin/quizzes");
     setBusy(false);
     setMessage(error ? error.message : L("Check your email to confirm your account.", "Duba email ɗinka don tabbatar da asusu."));
   }
